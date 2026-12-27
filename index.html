@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>말씀과 세계사 — 영은교회 대시보드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F1E9DD;
+      --card: #FBF7F0;
+      --card-2: #F5EFE4;
+      --ink: #3F382E;
+      --muted: #766B5C;
+      --line: #DFD4C3;
+      --accent: #FFBC00;
+      --accent-ink: #2E2412;
+      --hero: #7C664A;
+      --hero-2: #635038;
+      --brand: #7A5A30;
+      --me: #B35A1F;
+      --eu: #1E7A85;
+      --cn: #B4343A;
+      --in: #8A4A9E;
+      --kr: #4E8A3A;
+      --danger: #B4343A;
+      --ok: #2F7A4D;
+      --shadow: 0 10px 28px rgba(63, 56, 46, 0.08);
+      --radius: 18px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1B1713;
+      --card: #26201A;
+      --card-2: #2F2821;
+      --ink: #F2EAD9;
+      --muted: #B6A894;
+      --line: #3E352B;
+      --accent: #FFBC00;
+      --accent-ink: #231A08;
+      --hero: #4A3B2A;
+      --hero-2: #362A1D;
+      --brand: #D6A86C;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; word-break: keep-all; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    a { color: var(--brand); }
+
+    .app { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 272px;
+      flex-shrink: 0;
+      background: var(--card);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+    }
+    .side-head { padding: 18px 16px 12px; border-bottom: 1px solid var(--line); }
+    .side-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .side-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .search-input {
+      width: 100%;
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    .side-tools { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .history-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .hist-item {
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color .15s, transform .12s;
+    }
+    .hist-item:hover { border-color: var(--brand); transform: translateY(-1px); }
+    .hist-item.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 188, 0, .25); }
+    .hist-ref { font-weight: 700; font-size: 14px; }
+    .hist-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .hist-badges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+    .badge { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(122,90,48,.14); color: var(--brand); font-weight: 700; }
+    .side-foot { padding: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+
+    /* Main */
+    .main { flex: 1; min-width: 0; padding: 18px 20px 84px; max-width: 1120px; margin: 0 auto; width: 100%; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .api-bar {
+      display: flex; align-items: center; gap: 8px; flex: 1; min-width: 260px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px;
+    }
+    .api-bar input { flex: 1; border: 0; background: transparent; outline: none; font-size: 13px; min-width: 120px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, var(--hero), var(--hero-2));
+      color: #FFF8EC;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { margin: 6px 0 16px; font-size: 13px; opacity: .92; }
+    .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 700; opacity: .95; }
+    .field input, .field textarea, .field select {
+      border: 1px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.14);
+      color: #FFF8EC;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input::placeholder { color: rgba(255,248,236,.65); }
+    .hero-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-top: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .card h3 { margin: 14px 0 8px; font-size: 15px; font-weight: 700; color: var(--brand); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .notice {
+      background: var(--card-2);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+      margin: 10px 0;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn:hover { border-color: var(--brand); }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn-danger { border-color: rgba(180,52,58,.4); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+
+    /* Verse table */
+    .verses { display: flex; flex-direction: column; gap: 8px; }
+    .verse-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 1fr;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      font-size: 14px;
+    }
+    .verse-n { font-weight: 800; color: var(--brand); }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .world-card { border: 1px solid var(--line); border-radius: 14px; padding: 13px; background: var(--card-2); }
+    .region-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    .scene-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--card-2); }
+    .scene-svg-box { background: #FFFDF9; border-radius: 10px; padding: 8px; border: 1px solid var(--line); overflow: hidden; }
+    .scene-svg-box svg { width: 100%; height: auto; display: block; }
+
+    textarea, input.box-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+
+    .status-inline { font-size: 12px; font-weight: 700; color: var(--accent); }
+    .hero .status-inline { color: #FFE17D; }
+
+    .qt-day { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--card-2); margin-bottom: 10px; }
+    .qt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .qt-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .qt-pill { padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--card-2); }
+    .qt-pill.done { background: var(--ok); color: #fff; border-color: var(--ok); }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .52);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(680px, 100%);
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Mobile drawer */
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 45; }
+    .mobile-hist-btn {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 50;
+      box-shadow: 0 8px 24px rgba(0,0,0,.28);
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        left: -290px;
+        top: 0;
+        height: 100vh;
+        transition: left .22s ease;
+        z-index: 60;
+      }
+      .sidebar.open { left: 0; }
+      .drawer-backdrop.open { display: block; }
+      .mobile-hist-btn { display: inline-flex; }
+      .form-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .verse-row { grid-template-columns: 36px 1fr; }
+      .verse-en { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+  <aside id="sidebar" class="sidebar" aria-label="기록 사이드바">
+    <div class="side-head">
+      <div class="side-title">
+        <span>저장된 말씀 기록</span>
+        <button id="closeDrawerBtn" class="btn btn-sm" style="display:none;">닫기</button>
+      </div>
+      <div class="side-sub">김원섭 · 영은교회 · 자동 저장</div>
+      <input id="searchInput" class="search-input" placeholder="본문·제목·설교자 검색..." />
+      <div class="side-tools">
+        <button id="qtOverviewBtn" class="btn btn-sm">QT 현황</button>
+        <button id="exportJsonBtn" class="btn btn-sm">JSON 내보내기</button>
+        <label class="btn btn-sm" style="cursor:pointer;">
+          불러오기 <input id="importJsonInput" type="file" accept="application/json" hidden />
+        </label>
+        <button id="dedupeBtn" class="btn btn-sm">중복 정리</button>
+      </div>
+    </div>
+    <div id="historyList" class="history-list"></div>
+    <div class="side-foot">
+      <button id="newStudyBtn" class="btn btn-primary btn-sm">+ 새 본문 입력</button>
+      <div id="storageStats" class="muted" style="font-size:11px;">기록 클릭 시 AI 호출 없이 저장본을 엽니다.</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="api-bar">
+        <span style="font-size:12px;font-weight:700;color:var(--brand);">Gemini API Key</span>
+        <input id="apiKeyInput" type="password" placeholder="AIza... (브라우저 localStorage에만 저장)" autocomplete="off" />
+        <button id="saveKeyBtn" class="btn btn-sm btn-primary">저장</button>
+        <button id="clearKeyBtn" class="btn btn-sm">삭제</button>
+      </div>
+      <button id="themeBtn" class="btn btn-sm">다크모드</button>
+    </div>
+
+    <section class="hero">
+      <h1>말씀과 세계사</h1>
+      <p>설교 본문 또는 주보 사진(11시 3부 예배·성경봉독 기준)으로 본문 해설, 세계사 연표, 장면 그림, 설교 요약, 일주일 QT를 정리합니다.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="refInput">설교 본문</label>
+          <input id="refInput" placeholder="예: 여호수아 3:14-17" />
+        </div>
+        <div class="field">
+          <label for="dateInput">말씀 날짜</label>
+          <input id="dateInput" type="date" />
+        </div>
+        <div class="field">
+          <label for="preacherInput">설교자</label>
+          <input id="preacherInput" value="이승구 목사" />
+        </div>
+        <div class="field">
+          <label for="titleInput">설교 제목</label>
+          <input id="titleInput" placeholder="주보 인식 시 자동 입력" />
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button id="analyzeBtn" class="btn btn-primary">본문 분석 + 한영 본문</button>
+        <label class="btn" style="background:rgba(255,255,255,.16);color:#FFF8EC;border-color:rgba(255,255,255,.3);cursor:pointer;">
+          주보 사진 인식 <input id="bulletinInput" type="file" accept="image/*" hidden />
+        </label>
+        <button id="cancelJobBtn" class="btn btn-sm" style="display:none;background:rgba(0,0,0,.25);color:#FFF8EC;border-color:rgba(255,255,255,.3);">작업 중단</button>
+        <span id="heroStatus" class="status-inline"></span>
+      </div>
+    </section>
+
+    <section id="scanCard" class="card" style="display:none;">
+      <h2><span>주보 인식 결과 (11시 예배 기준)</span></h2>
+      <div id="scanBody"></div>
+    </section>
+
+    <section id="analysisCard" class="card" style="display:none;">
+      <div id="analysisBody"></div>
+    </section>
+
+    <section id="krvCard" class="card">
+      <h2>
+        <span>개역개정 (직접 붙여넣기)</span>
+        <span style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn btn-sm" href="https://www.bskorea.or.kr" target="_blank" rel="noopener">대한성서공회</a>
+          <a class="btn btn-sm" href="https://ebible.org" target="_blank" rel="noopener">eBible.org</a>
+        </span>
+      </h2>
+      <div class="notice">개역개정은 저작권 보호를 위해 앱이 자동으로 채우지 않습니다. 필요한 경우 직접 붙여넣어 기록에 저장하세요.</div>
+      <textarea id="krvInput" placeholder="개역개정 본문을 여기에 붙여넣으세요..."></textarea>
+      <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
+        <button id="saveKrvBtn" class="btn btn-sm btn-primary">개역개정 저장</button>
+        <span id="krvStatus" class="status-inline"></span>
+      </div>
+    </section>
+
+    <section id="scenesCard" class="card" style="display:none;">
+      <h2>
+        <span>장면 그림 3장 (시대 복장·환경 SVG)</span>
+        <span style="display:flex;gap:8px;align-items:center;">
+          <button id="genScenesBtn" class="btn btn-sm btn-primary">장면 그림 생성</button>
+          <span id="scenesStatus" class="status-inline"></span>
+        </span>
+      </h2>
+      <div id="scenesGrid" class="grid-3"></div>
+    </section>
+
+    <section id="sermonCard" class="card">
+      <h2>
+        <span>설교 요약 (녹취글 · 손글씨 노트 · 음성)</span>
+        <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button id="runSermonBtn" class="btn btn-sm btn-primary">설교 요약 생성</button>
+          <span id="sermonStatus" class="status-inline"></span>
+        </span>
+      </h2>
+      <div id="sermonDraftNotice" class="notice">현재는 새 입력 상태입니다. 본문 분석 후 저장하면 설교 요약이 기록에 함께 보관됩니다.</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="transcriptInput" style="color:var(--ink);">녹취글 (붙여넣기 또는 .txt)</label>
+          <textarea id="transcriptInput" placeholder="갤럭시 녹음 변환이나 클로바노트 텍스트를 붙여넣으세요..."></textarea>
+          <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <label class="btn btn-sm" style="cursor:pointer;">.txt 불러오기 <input id="txtFileInput" type="file" accept=".txt,text/plain" hidden /></label>
+            <label class="btn btn-sm" style="cursor:pointer;">음성 파일(15MB 이하) <input id="audioFileInput" type="file" accept="audio/*" hidden /></label>
+            <button id="clearAudioBtn" class="btn btn-sm" style="display:none;">음성 제거</button>
+            <span id="audioFileName" class="muted"></span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="notesInput" style="color:var(--ink);">손글씨 노트 사진 (최대 4장)</label>
+          <input id="notesInput" type="file" accept="image/*" multiple class="box-input" />
+          <div id="notesPreview" class="muted" style="margin-top:6px;">선택된 사진 없음</div>
+        </div>
+      </div>
+      <div id="sermonResult" style="margin-top:14px;"></div>
+    </section>
+
+    <section id="qtCard" class="card" style="display:none;">
+      <h2>
+        <span>일주일 QT (7일 플랜)</span>
+        <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button id="runQtBtn" class="btn btn-sm btn-primary">일주일 QT 생성</button>
+          <span id="qtStatus" class="status-inline"></span>
+        </span>
+      </h2>
+      <div id="qtBody"></div>
+    </section>
+
+    <section id="recordMetaCard" class="card" style="display:none;">
+      <h2><span>기록 정보 및 메모 수정</span></h2>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div class="field">
+          <label style="color:var(--ink);">날짜</label>
+          <input id="editDate" type="date" class="box-input" />
+        </div>
+        <div class="field">
+          <label style="color:var(--ink);">설교자</label>
+          <input id="editPreacher" class="box-input" />
+        </div>
+        <div class="field">
+          <label style="color:var(--ink);">설교 제목</label>
+          <input id="editTitle" class="box-input" />
+        </div>
+        <div class="field">
+          <label style="color:var(--ink);">예배 구분</label>
+          <input id="editService" class="box-input" placeholder="예: 3부 예배 (오전 11시)" />
+        </div>
+      </div>
+      <textarea id="editNote" placeholder="내 메모를 입력하세요..."></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button id="saveMetaBtn" class="btn btn-sm btn-primary">기록 정보·메모 저장</button>
+        <button id="deleteRecordBtn" class="btn btn-sm btn-danger">기록 삭제 (1/2)</button>
+        <span id="metaStatus" class="status-inline"></span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="qtModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qtModalTitle">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+      <h2 id="qtModalTitle" style="margin:0;font-size:18px;">일주일 QT 진행 현황</h2>
+      <button id="closeQtModalBtn" class="btn btn-sm">닫기</button>
+    </div>
+    <div id="qtModalBody"></div>
+  </div>
+</div>
+
+<button id="mobileHistBtn" class="btn btn-primary mobile-hist-btn">기록</button>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'word_world_history_studies_v1';
+  const API_KEY_STORAGE = 'word_world_gemini_api_key_v1';
+  const THEME_STORAGE = 'word_world_theme_v1';
+  const MAX_IMAGES = 4;
+  const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
+  const REGIONS = [
+    { key: 'middle_east', label: '중동·이집트', color: '#B35A1F' },
+    { key: 'europe', label: '유럽·지중해', color: '#1E7A85' },
+    { key: 'china', label: '중국', color: '#B4343A' },
+    { key: 'india', label: '인도', color: '#8A4A9E' },
+    { key: 'korea', label: '한반도', color: '#4E8A3A' }
+  ];
+
+  const state = {
+    records: [],
+    activeKey: null,
+    current: null,
+    searchQuery: '',
+    noteImages: [],
+    audioFile: null,
+    deleteConfirmKey: null,
+    requestController: null,
+    isBusy: false
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const str = (v, d = '') => (typeof v === 'string' ? v.trim() : v == null ? d : String(v).trim());
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  const num = (v, d = 0) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.trunc(n) : d;
+  };
+  const normRef = (r) => str(r).replace(/\s+/g, ' ').replace(/~/g, '-').toLowerCase();
+  const makeKey = (ref, date) => `${normRef(ref)}|${str(date || new Date().toISOString().slice(0, 10))}`;
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  // Theme
+  const savedTheme = localStorage.getItem(THEME_STORAGE) || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  $('themeBtn').textContent = savedTheme === 'dark' ? '라이트모드' : '다크모드';
+  $('themeBtn').onclick = () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem(THEME_STORAGE, next);
+    $('themeBtn').textContent = next === 'dark' ? '라이트모드' : '다크모드';
+  };
+
+  // API key
+  $('apiKeyInput').value = localStorage.getItem(API_KEY_STORAGE) || '';
+  $('saveKeyBtn').onclick = () => {
+    const k = str($('apiKeyInput').value);
+    if (!k) return alert('API 키를 입력하세요.');
+    localStorage.setItem(API_KEY_STORAGE, k);
+    alert('API 키가 브라우저 localStorage에 저장되었습니다.');
+  };
+  $('clearKeyBtn').onclick = () => {
+    localStorage.removeItem(API_KEY_STORAGE);
+    $('apiKeyInput').value = '';
+  };
+
+  // Mobile drawer
+  const openDrawer = () => { $('sidebar').classList.add('open'); $('drawerBackdrop').classList.add('open'); $('closeDrawerBtn').style.display = 'inline-flex'; };
+  const closeDrawer = () => { $('sidebar').classList.remove('open'); $('drawerBackdrop').classList.remove('open'); $('closeDrawerBtn').style.display = 'none'; };
+  $('mobileHistBtn').onclick = openDrawer;
+  $('closeDrawerBtn').onclick = closeDrawer;
+  $('drawerBackdrop').onclick = closeDrawer;
+
+  // QT Modal
+  $('qtOverviewBtn').onclick = () => {
+    const rows = state.records.map((r) => {
+      const doneArr = arr(r.qt?.done);
+      const count = doneArr.filter(Boolean).length;
+      const hasQt = Array.isArray(r.qt?.days) && r.qt.days.length === 7;
+      const pills = Array.from({ length: 7 }, (_, i) => `<span class="qt-pill ${doneArr[i] ? 'done' : ''}">${i + 1}일</span>`).join('');
+      return `
+        <div class="qt-day">
+          <div class="qt-head">
+            <div><strong>${escapeHtml(r.reference || '')}</strong> <span class="muted">${escapeHtml(r.meta?.date || '')} · ${escapeHtml(r.meta?.title || '')}</span></div>
+            <button class="btn btn-sm" data-open-key="${escapeHtml(r.key)}">열기</button>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+            ${hasQt ? pills : '<span class="muted">QT 미생성</span>'}
+            ${hasQt ? `<span class="badge">${count}/7 완료</span>` : ''}
+          </div>
+        </div>`;
+    });
+    $('qtModalBody').innerHTML = rows.length ? rows.join('') : '<div class="muted">저장된 기록이 없습니다.</div>';
+    $('qtModalBody').querySelectorAll('[data-open-key]').forEach((btn) => {
+      btn.onclick = () => {
+        abortActiveRequest();
+        openRecord(btn.dataset.openKey);
+        $('qtModal').classList.remove('open');
+        closeDrawer();
+      };
+    });
+    $('qtModal').classList.add('open');
+  };
+  $('closeQtModalBtn').onclick = () => $('qtModal').classList.remove('open');
+  $('qtModal').onclick = (e) => { if (e.target === $('qtModal')) $('qtModal').classList.remove('open'); };
+
+  // Persistence
+  function loadRecords() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      state.records = Array.isArray(raw) ? raw : [];
+    } catch {
+      state.records = [];
+    }
+  }
+  function saveRecords() {
+    try {
+      const serialized = JSON.stringify(state.records);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      const kb = (new Blob([serialized]).size / 1024).toFixed(1);
+      $('storageStats').textContent = `기록 ${state.records.length}건 · 저장 용량 약 ${kb}KB`;
+    } catch {
+      alert('브라우저 저장소 용량 한도(localStorage)에 도달했습니다. JSON 내보내기로 백업 후 오래된 기록을 정리해 주세요.');
+    }
+    renderHistory();
+  }
+  function upsertCurrentRecord() {
+    if (!state.current) return;
+    const rec = { ...state.current, savedAt: new Date().toISOString() };
+    const idx = state.records.findIndex((r) => r.key === rec.key);
+    if (idx >= 0) state.records[idx] = rec;
+    else state.records.unshift(rec);
+    state.activeKey = rec.key;
+    saveRecords();
+  }
+
+  function renderHistory() {
+    const list = $('historyList');
+    const q = state.searchQuery.toLowerCase();
+    const filtered = q
+      ? state.records.filter((r) => [r.reference, r.meta?.date, r.meta?.preacher, r.meta?.title, r.note].some((v) => String(v || '').toLowerCase().includes(q)))
+      : state.records;
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="muted" style="padding:12px;">${q ? '검색 결과가 없습니다.' : '아직 저장된 기록이 없습니다. 본문을 분석하면 자동 저장됩니다.'}</div>`;
+      return;
+    }
+    list.innerHTML = filtered.map((r) => {
+      const badges = [];
+      if (r.sermon && r.sermon.oneline) badges.push('설교 요약 저장됨');
+      if (arr(r.scenes).length === 3) badges.push('장면 그림 저장됨');
+      if (r.qt && arr(r.qt.days).length === 7) {
+        const doneCount = arr(r.qt.done).filter(Boolean).length;
+        badges.push(`QT ${doneCount}/7`);
+      }
+      const m = r.meta || {};
+      const period = r.raw ? `${r.raw.year_from ?? ''}~${r.raw.year_to ?? ''}` : '';
+      return `
+        <div class="hist-item ${r.key === state.activeKey ? 'active' : ''}" data-key="${escapeHtml(r.key)}">
+          <div class="hist-ref">${escapeHtml(r.reference || r.raw?.reference || '본문')}</div>
+          <div class="hist-meta">${escapeHtml(m.date || '')} · ${escapeHtml(m.preacher || '이승구 목사')}${period ? ` · ${escapeHtml(period)}` : ''}</div>
+          ${m.title ? `<div class="hist-meta" style="color:var(--ink);font-weight:600;">${escapeHtml(m.title)}</div>` : ''}
+          <div class="hist-badges">${badges.map((b) => `<span class="badge">${escapeHtml(b)}</span>`).join('')}</div>
+        </div>`;
+    }).join('');
+
+    list.querySelectorAll('.hist-item').forEach((el) => {
+      el.onclick = () => {
+        abortActiveRequest();
+        openRecord(el.dataset.key);
+        closeDrawer();
+      };
+    });
+  }
+
+  $('searchInput').oninput = (e) => {
+    state.searchQuery = str(e.target.value);
+    renderHistory();
+  };
+
+  function setBusy(busy, msg = '') {
+    state.isBusy = busy;
+    $('cancelJobBtn').style.display = busy ? 'inline-flex' : 'none';
+    $('heroStatus').textContent = msg;
+    $('scenesStatus').textContent = msg;
+    $('sermonStatus').textContent = msg;
+    $('qtStatus').textContent = msg;
+  }
+
+  function abortActiveRequest() {
+    if (state.requestController) {
+      state.requestController.abort();
+      state.requestController = null;
+    }
+    setBusy(false, '');
+  }
+  $('cancelJobBtn').onclick = () => {
+    abortActiveRequest();
+    $('heroStatus').textContent = '작업이 중단되었습니다.';
+  };
+
+  // Gemini API caller
+  async function fileToInlinePart(file) {
+    const buf = await file.arrayBuffer();
+    let binary = '';
+    const bytes = new Uint8Array(buf);
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return { inline_data: { mime_type: file.type || 'application/octet-stream', data: btoa(binary) } };
+  }
+
+  async function callGeminiJson(promptText, { files = [], jsonMode = true, signal } = {}) {
+    const apiKey = str($('apiKeyInput').value || localStorage.getItem(API_KEY_STORAGE));
+    if (!apiKey) throw new Error('상단에 Gemini API 키를 먼저 입력하고 저장하세요.');
+
+    const parts = [{ text: promptText }];
+    for (const f of files.slice(0, MAX_IMAGES)) {
+      parts.push(await fileToInlinePart(f));
+    }
+
+    const body = {
+      contents: [{ role: 'user', parts }],
+      generationConfig: jsonMode ? { responseMimeType: 'application/json' } : {}
+    };
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal
+    });
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(`Gemini API 오류 (${res.status}): ${txt.slice(0, 220)}`);
+    }
+    const data = await res.json();
+    const textOut = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+    if (!jsonMode) return textOut;
+    const cleaned = textOut.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+    return JSON.parse(cleaned);
+  }
+
+  function beginBatchController() {
+    abortActiveRequest();
+    const ctrl = new AbortController();
+    state.requestController = ctrl;
+    return ctrl;
+  }
+
+  // SVG sanitizer
+  function cleanSvg(rawSvg) {
+    if (!rawSvg) return '';
+    const match = String(rawSvg).match(/<svg[\s\S]*<\/svg>/i);
+    if (!match) return '';
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(match[0], 'image/svg+xml');
+    const svg = doc.querySelector('svg');
+    if (!svg) return '';
+    svg.querySelectorAll('script, foreignObject, iframe, object, embed, image').forEach((n) => n.remove());
+    svg.querySelectorAll('*').forEach((el) => {
+      [...el.attributes].forEach((attr) => {
+        const name = attr.name.toLowerCase();
+        const val = attr.value.trim().toLowerCase();
+        if (name.startsWith('on') || val.startsWith('javascript:') || val.includes('url(')) {
+          el.removeAttribute(attr.name);
+        }
+      });
+    });
+    return new XMLSerializer().serializeToString(svg);
+  }
+
+  // Prompts (Section 6)
+  const analysisPrompt = (ref) => `JSON 하나로만 답하세요.
+당신은 성서학·고대사에 밝은 한국어 해설가입니다. 입력: "${ref}". 성경 본문이 아니면 {"error":"한 문장 안내"}만 반환하세요.
+규칙:
+- 모든 글은 한국어, 성경 본문은 요약.
+- year는 정수(기원전=음수). 연대가 학설마다 다르면 date_note에 범위와 이유.
+- 확실하지 않은 사건은 넣지 않고 지어내지 않음. 본문이 여러 시대에 걸치면 중심 시기를 정하고 year_from~year_to 간격은 600년 이하.
+- world에는 다섯 지역(middle_east, europe, china, india, korea)을 정해진 순서로 모두 포함. 문헌 기록이 없는 지역은 고고학적 추정인지 후대 전승인지 구분하고 confidence를 low로.
+- events는 지역마다 1~4개, label은 12자 안팎.
+- keywords: 영어 성경(WEB 기준)에 나오는, 영어 학습자에게 조금 어려운 단어 4~7개. word=영어 단어 그대로, meaning=한국어 뜻과 이 본문에서의 쓰임. 히브리어·헬라어 원어 설명 금지. the, go 같은 쉬운 단어 제외.
+출력 형식:
+{"reference":"...","theme":"...","year_from":-1200,"year_to":-1150,"date_note":"...","content":{"summary":"...","flow":[{"verse":"...","point":"..."}],"keywords":[{"word":"...","meaning":"..."}],"message":"..."},"context":{"author":"...","audience":"...","setting":"...","politics_religion":"..."},"world":[{"region":"middle_east","state":"...","summary":"...","confidence":"high","events":[{"year":-1200,"label":"..."}]}],"connections":"..."}`;
+
+  const textPrompt = (ref) => `JSON 하나로만 답하세요.
+입력 본문: "${ref}".
+영어는 World English Bible(공개 저작물) 기준, 기억이 불확실하면 뜻이 같은 쉬운 영어로. NIV·ESV 등 저작권 번역본 문장 금지.
+한글은 개역개정·새번역 등 특정 번역본을 가져오지 않고 쉬운 현대 한국어로 직접 번역(하나님의 이름은 "여호와").
+절 단위, 40절 초과 시 앞 40절만 + truncated=true.
+형식: {"reference":"...","verses":[{"n":"1","ko":"...","en":"..."}],"truncated":false,"note":"..."}`;
+
+  const scanPrompt = (today) => `JSON 하나로만 답하세요.
+영은교회 주보 사진에서 오전 11시 예배(영은교회는 11시가 3부 예배)를 "시간" 기준으로 찾고 몇 부인지는 주보에 적힌 대로 service에 기록하세요. 시간표에서 11시가 몇 부인지 먼저 확인하고, "1~4부"가 붙은 줄은 모든 예배에 해당합니다.
+설교 본문 결정 순서: ① "설교 본문/말씀 본문"이 따로 있으면 그것 ② 없으면 "성경봉독" 줄의 구절(note에 "성경봉독 구절을 말씀 본문으로 봄"). 예배의 부름·성시교독·송영·기도 줄의 시편, 찬송가 번호는 제외.
+"말씀선포"/"설교" 줄의 "제목 (○○○ 목사)"에서 괄호 밖=sermon_title, 안=preacher. "예배 인도" 줄의 목사는 설교자가 아님.
+사진이 비스듬하거나 약간 흐려도 읽히면 읽은 대로 답하고, 장절 숫자가 확실히 안 읽힐 때만 found=false. 물결표(~)는 하이픈(-), 약칭(창 12:1-9)은 정식 이름으로. 날짜는 YYYY-MM-DD, 연도 없으면 ${today}에 가장 가까운 연도. 주보에 없는 내용은 만들지 않음.
+형식: {"found":true,"date":"YYYY-MM-DD","service":"3부 예배","reference":"...","reading_reference":"...","sermon_title":"...","preacher":"이승구 목사","others":[{"service":"","reference":""}],"note":""}`;
+
+  const sermonPrompt = (rec, transcript, hasAudio) => `JSON 하나로만 답하세요.
+입력 본문: ${rec.reference}, 예배 정보: ${JSON.stringify(rec.meta || {})}.
+${hasAudio ? '첨부된 음성/노트/녹취 근거를 바탕으로 요약하세요.' : `녹취글:\n${transcript || '(없음)'}`}
+근거에 없는 내용 금지. 길게 그대로 옮기지 않고 요약. 음성인식 오류는 문맥으로 바로잡되 불확실하면 그대로. scriptures에는 설교 중 실제 언급한 구절만. 녹취글과 노트가 어긋나면 녹취글 우선, 노트에만 있는 내용은 "노트 메모"로 gaps에 표시. 읽기 어려운 글자는 추측하지 말고 gaps에 기록.
+형식: {"oneline":"...","summary":"5~8문장 요약","outline":[{"point":"...","detail":"..."}],"scriptures":[],"applications":[],"questions":[],"gaps":[]}`;
+
+  const qtPrompt = (rec) => `JSON 하나로만 답하세요.
+당신은 개신교 큐티 인도자입니다. 입력: 본문 ${rec.reference}, 주제 ${rec.raw?.theme || ''}, 본문 요약 ${rec.raw?.content?.summary || ''}, 설교 요약 ${rec.sermon?.summary || ''}.
+규칙: 1일차=설교 본문 자체. 2~6일차=같은 주제를 다른 각도에서 보는 관련 본문(구약·신약 고르게). 7일차=한 주 정리, 설교 본문의 핵심 구절로 돌아와 묵상. 하루 본문 하나, 5~20절. 실제로 있는 장절만, 확신 없으면 잘 알려진 본문. 2~6일차 중복 금지. role 값은 "설교 본문"/"관련 본문"/"한 주 정리". observe 2개, meditate 1개, apply 오늘 실천할 구체적 행동 1문장, prayer 1인칭 기도 안내 1~2문장. 새 교리·교단·정치적 주장 금지. 본문은 요약만.
+형식: {"title":"12자 이내","intro":"...","days":[7개 {"ref":"...","role":"설교 본문","title":"14자 이내","summary":"...","observe":["...","..."],"meditate":"...","apply":"...","prayer":"..."}]}`;
+
+  const scenesPrompt = (rec) => `JSON 하나로만 답하세요.
+설교 본문 "${rec.reference}" (${rec.raw?.theme || ''}, 연대 ${rec.raw?.year_from ?? ''}~${rec.raw?.year_to ?? ''})의 주요 장면 3개를 그 시대 복장·주변 환경이 보이게 SVG로 그리세요.
+색은 CSS 변수가 아니라 고정 색(#7C664A, #D9B382, #3F382E, #4E8A3A, #1E7A85 등), <script>, 외부 이미지, event handler 금지. viewBox="0 0 400 220".
+형식: {"scenes":[{"title":"...","description":"한두 문장","svg":"<svg viewBox='0 0 400 220'>...</svg>"}]}`;
+
+  // Renderers
+  function renderTimelineSvg(world) {
+    const map = Object.fromEntries(arr(world).map((w) => [w.region, w]));
+    const years = arr(world).flatMap((w) => arr(w.events).map((e) => num(e.year, 0)));
+    const minY = years.length ? Math.min(...years, num(state.current?.yf, -1000)) : -1200;
+    const maxY = years.length ? Math.max(...years, num(state.current?.yt, 100)) : 200;
+    const span = Math.max(100, maxY - minY);
+    const xOf = (y) => 130 + ((num(y, minY) - minY) / span) * 620;
+    const fmtY = (y) => (y < 0 ? `BC ${Math.abs(y)}` : `AD ${y}`);
+
+    const rows = REGIONS.map((reg, idx) => {
+      const yBase = 48 + idx * 54;
+      const w = map[reg.key] || {};
+      const evs = arr(w.events).map((ev) => {
+        const cx = xOf(ev.year);
+        return `
+          <circle cx="${cx}" cy="${yBase}" r="6" fill="${reg.color}" />
+          <text x="${cx}" y="${yBase - 11}" text-anchor="middle" font-size="10" fill="#3F382E">${escapeHtml(fmtY(ev.year))} ${escapeHtml(ev.label || '')}</text>`;
+      }).join('');
+      return `
+        <line x1="130" y1="${yBase}" x2="750" y2="${yBase}" stroke="#DFD4C3" stroke-width="2" />
+        <text x="12" y="${yBase + 4}" font-size="12" font-weight="700" fill="${reg.color}">${escapeHtml(reg.label)}</text>
+        ${evs}`;
+    }).join('');
+
+    return `<svg viewBox="0 0 780 325" style="width:100%;height:auto;background:#FFFDF9;border:1px solid var(--line);border-radius:14px;">
+      <text x="130" y="18" font-size="11" fill="#766B5C">${fmtY(minY)}</text>
+      <text x="750" y="18" text-anchor="end" font-size="11" fill="#766B5C">${fmtY(maxY)}</text>
+      ${rows}
+    </svg>`;
+  }
+
+  function renderScanSummary(scan) {
+    $('scanCard').style.display = 'block';
+    $('scanBody').innerHTML = `
+      <div class="grid-2">
+        <div class="world-card"><strong>날짜 / 예배</strong><p class="muted" style="margin:6px 0 0;">${escapeHtml(scan.date || '-')} · ${escapeHtml(scan.service || '-')}</p></div>
+        <div class="world-card"><strong>설교 본문</strong><p class="muted" style="margin:6px 0 0;">${escapeHtml(scan.reference || scan.reading_reference || '-')}</p></div>
+        <div class="world-card"><strong>설교 제목</strong><p class="muted" style="margin:6px 0 0;">${escapeHtml(scan.sermon_title || '-')}</p></div>
+        <div class="world-card"><strong>설교자</strong><p class="muted" style="margin:6px 0 0;">${escapeHtml(scan.preacher || '-')}</p></div>
+      </div>
+      ${scan.note ? `<div class="notice" style="margin-top:10px;">${escapeHtml(scan.note)}</div>` : ''}
+    `;
+  }
+
+  function renderAll() {
+    const rec = state.current;
+    if (!rec) {
+      $('analysisCard').style.display = 'none';
+      $('scenesCard').style.display = 'none';
+      $('qtCard').style.display = 'none';
+      $('recordMetaCard').style.display = 'none';
+      $('sermonDraftNotice').style.display = 'block';
+      return;
+    }
+
+    $('refInput').value = rec.reference || '';
+    $('dateInput').value = rec.meta?.date || '';
+    $('preacherInput').value = rec.meta?.preacher || '이승구 목사';
+    $('titleInput').value = rec.meta?.title || '';
+    $('krvInput').value = rec.krv || '';
+
+    const raw = rec.raw || {};
+    const c = raw.content || {};
+    const ctx = raw.context || {};
+    const verses = arr(rec.text?.verses);
+    $('analysisCard').style.display = 'block';
+    $('analysisBody').innerHTML = `
+      <h2>
+        <span>${escapeHtml(rec.reference)} — ${escapeHtml(raw.theme || '본문 해설')}</span>
+        <span class="badge">${escapeHtml(`${rec.yf ?? ''} ~ ${rec.yt ?? ''}`)}</span>
+      </h2>
+      <div class="notice">
+        영어 본문은 <strong>World English Bible(공개 저작물)</strong> 기억 기반으로 원문과 다를 수 있으며, 한글 본문은 특정 번역본이 아닌 AI 번역입니다.
+        ${raw.date_note ? `<br/><strong>연대 주석:</strong> ${escapeHtml(raw.date_note)}` : ''}
+      </div>
+      <h3>한글 · 영어 본문 (절 단위)</h3>
+      <div class="verses">
+        ${verses.length ? verses.map((v) => `
+          <div class="verse-row">
+            <div class="verse-n">${escapeHtml(v.n)}</div>
+            <div>${escapeHtml(v.ko)}</div>
+            <div class="verse-en">${escapeHtml(v.en)}</div>
+          </div>`).join('') : '<div class="muted">본문 텍스트가 아직 없습니다.</div>'}
+      </div>
+      <h3>본문 해설</h3>
+      <p>${escapeHtml(c.summary || '')}</p>
+      <div class="grid-2">
+        <div>
+          <strong>본문 흐름</strong>
+          <ul>${arr(c.flow).map((f) => `<li><strong>${escapeHtml(f.verse)}</strong>: ${escapeHtml(f.point)}</li>`).join('')}</ul>
+        </div>
+        <div>
+          <strong>영어 성경 주요 단어 (WEB 기준)</strong>
+          <ul>${arr(c.keywords).map((k) => `<li><strong>${escapeHtml(k.word)}</strong> — ${escapeHtml(k.meaning)}</li>`).join('')}</ul>
+        </div>
+      </div>
+      <p><strong>핵심 메시지:</strong> ${escapeHtml(c.message || '')}</p>
+      <h3>성경 안의 시대 배경</h3>
+      <div class="grid-2">
+        <div class="world-card"><strong>저자 / 대상 독자</strong><p class="muted" style="margin:6px 0 0;">${escapeHtml(ctx.author || '')} / ${escapeHtml(ctx.audience || '')}</p></div>
+        <div class="world-card"><strong>무대 / 정치·종교</strong><p class="muted" style="margin:6px 0 0;">${escapeHtml(ctx.setting || '')} · ${escapeHtml(ctx.politics_religion || '')}</p></div>
+      </div>
+      <h3>같은 시기 세계사 (5개 레인 연표)</h3>
+      ${renderTimelineSvg(raw.world)}
+      <div class="grid-2" style="margin-top:12px;">
+        ${REGIONS.map((reg) => {
+          const w = arr(raw.world).find((x) => x.region === reg.key) || {};
+          return `<div class="world-card">
+            <div><span class="region-dot" style="background:${reg.color};"></span><strong>${reg.label}</strong> <span class="badge">${escapeHtml(w.confidence || 'mid')}</span></div>
+            <div class="muted" style="margin-top:4px;">${escapeHtml(w.state || '')}</div>
+            <p style="margin:6px 0 0;font-size:13px;">${escapeHtml(w.summary || '')}</p>
+          </div>`;
+        }).join('')}
+      </div>
+      ${raw.connections ? `<p style="margin-top:12px;"><strong>종합 설명:</strong> ${escapeHtml(raw.connections)}</p>` : ''}
+    `;
+
+    $('scenesCard').style.display = 'block';
+    const scenes = arr(rec.scenes);
+    $('scenesGrid').innerHTML = scenes.length ? scenes.map((sc) => `
+      <div class="scene-card">
+        <div class="scene-svg-box">${cleanSvg(sc.svg)}</div>
+        <h3 style="margin:10px 0 4px;">${escapeHtml(sc.title || '')}</h3>
+        <div class="muted">${escapeHtml(sc.description || '')}</div>
+      </div>`).join('') : '<div class="muted">아직 생성된 장면 그림이 없습니다.</div>';
+
+    $('sermonDraftNotice').style.display = rec.key && state.records.some((r) => r.key === rec.key) ? 'none' : 'block';
+    renderSermonResult(rec.sermon);
+
+    $('qtCard').style.display = 'block';
+    renderQt(rec.qt);
+
+    $('recordMetaCard').style.display = 'block';
+    $('editDate').value = rec.meta?.date || '';
+    $('editPreacher').value = rec.meta?.preacher || '이승구 목사';
+    $('editTitle').value = rec.meta?.title || '';
+    $('editService').value = rec.meta?.service || '3부 예배 (오전 11시)';
+    $('editNote').value = rec.note || '';
+  }
+
+  function renderSermonResult(s) {
+    if (!s || !s.oneline) {
+      $('sermonResult').innerHTML = '';
+      return;
+    }
+    $('sermonResult').innerHTML = `
+      <div class="notice"><strong>한 문장 요약:</strong> ${escapeHtml(s.oneline)}</div>
+      <p>${escapeHtml(s.summary || '')}</p>
+      ${arr(s.outline).length ? `<h3>설교의 흐름</h3><ul>${s.outline.map((o) => `<li><strong>${escapeHtml(o.point)}</strong>: ${escapeHtml(o.detail)}</li>`).join('')}</ul>` : ''}
+      <div class="grid-2">
+        <div><strong>인용 구절</strong><ul>${arr(s.scriptures).map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul></div>
+        <div><strong>적용 & 묵상 질문</strong><ul>${[...arr(s.applications), ...arr(s.questions)].map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul></div>
+      </div>
+      ${arr(s.gaps).length ? `<div class="notice"><strong>확인 필요 / 노트 메모(gaps):</strong> ${escapeHtml(s.gaps.join(', '))}</div>` : ''}
+    `;
+  }
+
+  function renderQt(qt) {
+    if (!qt || !Array.isArray(qt.days) || qt.days.length !== 7) {
+      $('qtBody').innerHTML = '<div class="muted">본문 분석 후 "일주일 QT 생성"을 눌러 7일 플랜을 만드세요.</div>';
+      return;
+    }
+    const done = arr(qt.done);
+    const bar = `<div class="qt-bar">${qt.days.map((d, i) => `<span class="qt-pill ${done[i] ? 'done' : ''}">${i + 1}일차 ${done[i] ? '✓' : ''}</span>`).join('')}</div>`;
+    const cards = qt.days.map((d, i) => `
+      <div class="qt-day">
+        <div class="qt-head">
+          <div><strong>${i + 1}일차 · ${escapeHtml(d.title || '')}</strong> <span class="badge">${escapeHtml(d.role || '')}</span> <span class="muted">${escapeHtml(d.ref || '')}</span></div>
+          <label style="font-size:13px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" class="qt-check" data-idx="${i}" ${done[i] ? 'checked' : ''} /> 오늘 QT 마쳤어요
+          </label>
+        </div>
+        <p style="margin:8px 0;">${escapeHtml(d.summary || '')}</p>
+        <div class="muted"><strong>관찰:</strong> ${escapeHtml(arr(d.observe).join(' / '))}</div>
+        <div class="muted"><strong>묵상:</strong> ${escapeHtml(d.meditate || '')}</div>
+        <div class="muted"><strong>적용:</strong> ${escapeHtml(d.apply || '')}</div>
+        <div class="muted"><strong>기도:</strong> ${escapeHtml(d.prayer || '')}</div>
+      </div>`).join('');
+    $('qtBody').innerHTML = `<div class="notice"><strong>${escapeHtml(qt.title || '')}</strong> — ${escapeHtml(qt.intro || '')}</div>${bar}${cards}`;
+    $('qtBody').querySelectorAll('.qt-check').forEach((chk) => {
+      chk.onchange = () => {
+        const idx = Number(chk.dataset.idx);
+        const nextDone = Array.from({ length: 7 }, (_, i) => Boolean(state.current.qt.done?.[i]));
+        nextDone[idx] = chk.checked;
+        state.current.qt.done = nextDone;
+        upsertCurrentRecord();
+        renderQt(state.current.qt);
+      };
+    });
+  }
+
+  function openRecord(key) {
+    const found = state.records.find((r) => r.key === key);
+    if (!found) return;
+    state.activeKey = found.key;
+    state.current = JSON.parse(JSON.stringify(found));
+    state.deleteConfirmKey = null;
+    $('deleteRecordBtn').textContent = '기록 삭제 (1/2)';
+    renderHistory();
+    renderAll();
+  }
+
+  // Actions
+  $('analyzeBtn').onclick = async () => {
+    const ref = str($('refInput').value);
+    if (!ref) return alert('설교 본문을 입력하세요.');
+    const date = str($('dateInput').value) || new Date().toISOString().slice(0, 10);
+    const preacher = str($('preacherInput').value) || '이승구 목사';
+    const title = str($('titleInput').value);
+    const ctrl = beginBatchController();
+    try {
+      setBusy(true, '본문 해설 및 한영 본문 생성 중...');
+      const [raw, text] = await Promise.all([
+        callGeminiJson(analysisPrompt(ref), { signal: ctrl.signal }),
+        callGeminiJson(textPrompt(ref), { signal: ctrl.signal })
+      ]);
+      if (raw?.error) throw new Error(raw.error);
+      const key = makeKey(raw.reference || ref, date);
+      state.current = {
+        key,
+        reference: raw.reference || ref,
+        savedAt: new Date().toISOString(),
+        yf: num(raw.year_from, 0),
+        yt: num(raw.year_to, 0),
+        raw,
+        text: { verses: arr(text?.verses), note: str(text?.note), truncated: Boolean(text?.truncated) },
+        note: '',
+        meta: { date, service: '3부 예배 (오전 11시)', title, preacher },
+        krv: str($('krvInput').value),
+        sermon: null,
+        scenes: [],
+        qt: null
+      };
+      upsertCurrentRecord();
+      renderAll();
+      setBusy(false, '완료 및 저장됨');
+    } catch (e) {
+      if (e?.name === 'AbortError') return;
+      setBusy(false, '');
+      alert(e.message || String(e));
+    }
+  };
+
+  $('bulletinInput').onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const ctrl = beginBatchController();
+    try {
+      setBusy(true, '주보 사진 인식 중(11시 예배 기준)...');
+      const today = new Date().toISOString().slice(0, 10);
+      const scan = await callGeminiJson(scanPrompt(today), { files: [file], signal: ctrl.signal });
+      renderScanSummary(scan);
+      const pickedRef = str(scan.reference || scan.reading_reference);
+      if (pickedRef) $('refInput').value = pickedRef;
+      if (scan.date) $('dateInput').value = scan.date;
+      if (scan.preacher) $('preacherInput').value = scan.preacher;
+      if (scan.sermon_title) $('titleInput').value = scan.sermon_title;
+      setBusy(false, scan.found ? '주보 인식 완료' : '장절 확인 필요');
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      setBusy(false, '');
+      alert(err.message || String(err));
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  $('saveKrvBtn').onclick = () => {
+    const val = $('krvInput').value;
+    if (state.current) {
+      state.current.krv = val;
+      upsertCurrentRecord();
+    }
+    $('krvStatus').textContent = '저장됨';
+  };
+
+  $('genScenesBtn').onclick = async () => {
+    if (!state.current) return alert('먼저 본문을 분석하세요.');
+    const ctrl = beginBatchController();
+    try {
+      setBusy(true, '장면 그림 3장 생성 중...');
+      const res = await callGeminiJson(scenesPrompt(state.current), { signal: ctrl.signal });
+      state.current.scenes = arr(res?.scenes).slice(0, 3);
+      upsertCurrentRecord();
+      renderAll();
+      setBusy(false, '저장됨');
+    } catch (e) {
+      if (e?.name === 'AbortError') return;
+      setBusy(false, '');
+      alert(e.message || String(e));
+    }
+  };
+
+  $('txtFileInput').onchange = async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    $('transcriptInput').value = await f.text();
+  };
+  $('audioFileInput').onchange = (e) => {
+    const f = e.target.files?.[0] || null;
+    if (f && f.size > MAX_AUDIO_BYTES) {
+      alert('음성 파일은 15MB 이하만 직접 첨부할 수 있습니다. 긴 파일은 녹취글을 붙여넣어 주세요.');
+      e.target.value = '';
+      return;
+    }
+    state.audioFile = f;
+    $('audioFileName').textContent = f ? `${f.name} (${(f.size / 1024 / 1024).toFixed(1)}MB)` : '';
+    $('clearAudioBtn').style.display = f ? 'inline-flex' : 'none';
+  };
+  $('clearAudioBtn').onclick = () => {
+    state.audioFile = null;
+    $('audioFileInput').value = '';
+    $('audioFileName').textContent = '';
+    $('clearAudioBtn').style.display = 'none';
+  };
+  $('notesInput').onchange = (e) => {
+    state.noteImages = Array.from(e.target.files || []).slice(0, MAX_IMAGES);
+    $('notesPreview').textContent = state.noteImages.length ? state.noteImages.map((f) => f.name).join(', ') : '선택된 사진 없음';
+  };
+
+  $('runSermonBtn').onclick = async () => {
+    if (!state.current) return alert('먼저 본문을 분석하세요.');
+    const ctrl = beginBatchController();
+    try {
+      setBusy(true, '설교 요약 생성 중...');
+      const files = [...state.noteImages];
+      const hasAudio = Boolean(state.audioFile);
+      if (hasAudio) files.unshift(state.audioFile);
+      const sermon = await callGeminiJson(sermonPrompt(state.current, $('transcriptInput').value, hasAudio), { files: files.slice(0, MAX_IMAGES), signal: ctrl.signal });
+      state.current.sermon = { ...sermon, summarizedAt: new Date().toISOString() };
+      upsertCurrentRecord();
+      renderAll();
+      setBusy(false, '저장됨');
+    } catch (e) {
+      if (e?.name === 'AbortError') return;
+      setBusy(false, '');
+      alert(e.message || String(e));
+    }
+  };
+
+  $('runQtBtn').onclick = async () => {
+    if (!state.current) return alert('먼저 본문을 분석하세요.');
+    const ctrl = beginBatchController();
+    try {
+      setBusy(true, '일주일 QT 생성 중...');
+      const qt = await callGeminiJson(qtPrompt(state.current), { signal: ctrl.signal });
+      if (!Array.isArray(qt?.days) || qt.days.length !== 7) throw new Error('QT days가 7개가 아닙니다.');
+      state.current.qt = { ...qt, startDate: state.current.meta?.date || new Date().toISOString().slice(0, 10), createdAt: new Date().toISOString(), done: Array(7).fill(false) };
+      upsertCurrentRecord();
+      renderAll();
+      setBusy(false, '저장됨');
+    } catch (e) {
+      if (e?.name === 'AbortError') return;
+      setBusy(false, '');
+      alert(e.message || String(e));
+    }
+  };
+
+  $('saveMetaBtn').onclick = () => {
+    if (!state.current) return;
+    const nextDate = str($('editDate').value) || state.current.meta?.date;
+    const nextMeta = {
+      date: nextDate,
+      preacher: str($('editPreacher').value) || '이승구 목사',
+      title: str($('editTitle').value),
+      service: str($('editService').value) || '3부 예배 (오전 11시)'
+    };
+    const oldKey = state.current.key;
+    const newKey = makeKey(state.current.reference, nextDate);
+    state.current.meta = nextMeta;
+    state.current.note = $('editNote').value;
+    state.current.key = newKey;
+    if (oldKey !== newKey) {
+      state.records = state.records.filter((r) => r.key !== oldKey);
+    }
+    upsertCurrentRecord();
+    renderAll();
+    $('metaStatus').textContent = '기록 정보·메모 저장됨';
+  };
+
+  $('deleteRecordBtn').onclick = () => {
+    if (!state.current) return;
+    const k = state.current.key;
+    if (state.deleteConfirmKey !== k) {
+      state.deleteConfirmKey = k;
+      $('deleteRecordBtn').textContent = '한 번 더 눌러 삭제 (2/2)';
+      return;
+    }
+    state.records = state.records.filter((r) => r.key !== k);
+    state.current = state.records[0] ? JSON.parse(JSON.stringify(state.records[0])) : null;
+    state.activeKey = state.current?.key || null;
+    state.deleteConfirmKey = null;
+    $('deleteRecordBtn').textContent = '기록 삭제 (1/2)';
+    saveRecords();
+    renderAll();
+  };
+
+  $('newStudyBtn').onclick = () => {
+    abortActiveRequest();
+    state.current = null;
+    state.activeKey = null;
+    $('refInput').value = '';
+    $('titleInput').value = '';
+    $('krvInput').value = '';
+    renderHistory();
+    renderAll();
+    closeDrawer();
+  };
+
+  // Export / Import / Dedupe
+  $('exportJsonBtn').onclick = () => {
+    const blob = new Blob([JSON.stringify(state.records, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `word-world-history-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  $('importJsonInput').onchange = async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.records) ? parsed.records : (Array.isArray(parsed?.studies) ? parsed.studies : null));
+      if (!incoming) throw new Error('JSON 배열 또는 records/studies 형식이 아닙니다.');
+      const map = new Map(state.records.map((r) => [r.key, r]));
+      let merged = 0;
+      for (const r of incoming) {
+        if (!r || typeof r !== 'object') continue;
+        const ref = r.reference || r.raw?.reference || '본문';
+        const date = r.meta?.date || (r.savedAt ? String(r.savedAt).slice(0, 10) : new Date().toISOString().slice(0, 10));
+        const key = str(r.key) || makeKey(ref, date);
+        map.set(key, { ...r, key, reference: ref });
+        merged++;
+      }
+      state.records = Array.from(map.values());
+      saveRecords();
+      if (!state.current && state.records.length) openRecord(state.records[0].key);
+      alert(`${merged}건 병합 완료`);
+    } catch (err) {
+      alert(err.message || String(err));
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  $('dedupeBtn').onclick = () => {
+    const seen = new Map();
+    let removed = 0;
+    for (const r of state.records) {
+      const k = makeKey(r.reference || r.raw?.reference, r.meta?.date);
+      if (!seen.has(k)) {
+        seen.set(k, { ...r, key: k });
+      } else {
+        removed++;
+        const prev = seen.get(k);
+        const score = (x) => (x.sermon ? 2 : 0) + (arr(x.scenes).length === 3 ? 2 : 0) + (x.qt ? 2 : 0) + (x.note ? 1 : 0);
+        if (score(r) > score(prev)) seen.set(k, { ...r, key: k });
+      }
+    }
+    state.records = Array.from(seen.values());
+    saveRecords();
+    alert(`중복 ${removed}건 정리 완료`);
+  };
+
+  // Init
+  loadRecords();
+  renderHistory();
+  if (state.records.length) {
+    openRecord(state.records[0].key);
+  } else {
+    $('dateInput').value = new Date().toISOString().slice(0, 10);
+    renderAll();
+  }
+})();
+</script>
+</body>
+</html>
